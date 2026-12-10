@@ -100,6 +100,8 @@
   const page = document.body.dataset.page;
   $('#date').textContent = fmtDate(new Date());
 
+  const wrapEl = $('.wrap');
+  if (wrapEl) { const v = document.createElement('p'); v.className = 'status'; v.textContent = 'Sürüm v4'; wrapEl.appendChild(v); }
   ({ home: initHome, track: initTrack, nafile: initNafile, zikir: initZikir, dua: initDua, oruc: initOruc }[page] || initTrack)();
 
   /* =====================================================
