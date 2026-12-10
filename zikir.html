@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zikir / Tesbih</title>
+<meta name="theme-color" content="#e9efec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ezan">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="zikir">
+<main class="wrap">
+  <header class="head">
+    <div id="date" class="date"></div>
+    <div class="hijri">Zikir ve tesbih</div>
+  </header>
+
+  <section class="card">
+    <form id="zForm" class="field" autocomplete="off">
+      <input id="zName" placeholder="Zikir adı (örn. Sübhanallah)" required>
+      <button class="btn" type="submit">Zikir ekle</button>
+    </form>
+  </section>
+
+  <div id="list"></div>
+</main>
+
+<nav class="tabbar">
+  <a href="index.html"><span>🕌</span>Vakitler</a>
+  <a href="takip.html"><span>✅</span>Takip</a>
+  <a href="nafile.html"><span>🤲</span>Nafile</a>
+  <a href="zikir.html" class="active"><span>📿</span>Zikir</a>
+  <a href="dua.html"><span>📖</span>Dua</a>
+  <a href="oruc.html"><span>🌙</span>Oruç</a>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
