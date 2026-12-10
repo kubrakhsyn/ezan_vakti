@@ -80,16 +80,16 @@ body{
 .btn.wide{width:100%}
 
 .tabbar{
-  position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;
-  padding:8px 16px calc(8px + env(safe-area-inset-bottom));
+  position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:2px;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
   background:var(--card);border-top:1px solid var(--line);
   -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
 }
 .tabbar a{
-  flex:1;max-width:200px;text-align:center;text-decoration:none;color:var(--muted);
-  font-size:12px;padding:6px 0;border-radius:12px;
+  flex:1;min-width:0;text-align:center;text-decoration:none;color:var(--muted);
+  font-size:11px;padding:5px 0;border-radius:12px;
 }
-.tabbar a span{display:block;font-size:20px;margin-bottom:2px}
+.tabbar a span{display:block;font-size:19px;margin-bottom:2px}
 .tabbar a.active{color:var(--accent);font-weight:600}
 
 /* Dialog */
@@ -104,7 +104,7 @@ dialog h3{margin:0 0 10px;font-size:18px}
 .citylist small{color:var(--muted)}
 .citylist button{border:0;background:none;color:var(--warn);font-size:14px;font-family:inherit}
 .field{display:flex;flex-direction:column;gap:8px}
-.field input{
+.field input,.field textarea{
   font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
   background:var(--card);color:var(--text);font-family:inherit;
 }
@@ -141,3 +141,80 @@ dialog h3{margin:0 0 10px;font-size:18px}
 .hhead .dots span{width:26px;text-align:center}
 .backup{display:flex;gap:8px;justify-content:center;margin:16px 0 4px}
 .backup .btn{font-size:13px;padding:9px 14px}
+
+/* Açılır kartlar (nafile, zikir) */
+details.acc{
+  background:var(--card);border:1px solid var(--line);border-radius:22px;margin-bottom:12px;box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+details.acc>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:16px;cursor:pointer;font-size:17px;font-weight:600}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"›";font-size:22px;line-height:1;color:var(--muted);transition:transform .15s}
+details.acc[open]>summary::after{transform:rotate(90deg)}
+.an{flex:1;min-width:0}
+.am{font-size:13px;font-weight:400;color:var(--muted)}
+.ab{padding:0 16px 16px}
+details.acc.sub{background:var(--accent-soft);box-shadow:none;margin:12px 0 0;border-radius:16px}
+details.acc.sub>summary{padding:12px 14px;font-size:15px}
+.ktext{font-size:14px;line-height:1.5;margin:0 0 10px}
+
+.logform{display:flex;gap:6px;margin-bottom:10px}
+.logform input{
+  font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--line);min-width:0;
+  background:var(--card);color:var(--text);font-family:inherit;
+}
+.logform input[type=date]{flex:1}
+.logform input[type=number]{width:72px}
+.logform .btn{padding:10px 14px}
+.entry{display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--line);font-size:14px}
+.entry span{flex:1}
+.entry b{font-variant-numeric:tabular-nums}
+.entry .x,.delz{font-family:inherit}
+.entry .x{border:0;background:none;color:var(--warn);font-size:13px}
+.delz{margin-top:12px;color:var(--warn)}
+
+/* Teravih */
+.startrow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.startin{
+  font-size:15px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--text);font-family:inherit;min-width:0;
+}
+.nights{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+.night{
+  border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:6px 0;
+  font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;
+}
+.night b{font-size:15px}
+.night small{font-size:9.5px;color:var(--muted)}
+.night.done{background:var(--accent);border-color:transparent;color:#fff}
+.night.done small{color:rgba(255,255,255,.85)}
+.night.kadir{border-color:var(--warn)}
+.night.kadir b::after{content:"★";color:var(--warn);font-size:10px;margin-left:2px}
+.night.done.kadir b::after{color:#fff}
+.maybe{opacity:.5;border-style:dashed}
+
+/* Oruç takvimi */
+.mhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.mhead b{font-size:17px}
+.mhead span{font-size:13px;color:var(--muted)}
+.calhead,.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.calhead span{font-size:11px;color:var(--muted);text-align:center;padding-bottom:4px}
+.cal{
+  position:relative;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;
+  height:50px;font-family:inherit;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+}
+.cal .g{font-size:16px;font-weight:600;line-height:1}
+.cal .h{font-size:10px;color:var(--muted)}
+.cal .mo{position:absolute;top:2px;left:4px;font-size:8px;color:var(--muted)}
+.cal.today{border:2px solid var(--accent)}
+.cal.done{background:var(--accent);color:#fff;border-color:transparent}
+.cal.done .h,.cal.done .mo{color:rgba(255,255,255,.85)}
+.cal.done::after{content:"✓";position:absolute;top:1px;right:4px;font-size:10px}
+
+/* Dualar */
+.dua h3{font-size:16px;margin:0 0 6px}
+.dua p{margin:0;white-space:pre-wrap;line-height:1.55;font-size:16px}
+.dua-actions{display:flex;gap:16px;margin-top:10px}
+.lnk{border:0;background:none;padding:0;font-family:inherit;font-size:14px;color:var(--accent)}
+.lnk.warn{color:var(--warn)}
+.field textarea{resize:vertical;min-height:100px}

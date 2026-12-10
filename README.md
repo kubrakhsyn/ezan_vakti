@@ -24,6 +24,21 @@ Telefonuma hiçbir uygulama indirmeden, sadece bir GitHub bağlantısıyla açı
 - Son 7 gün, tam gün serisi, toplam kılınan vakit ve Vitir sayısı görünüyor. (Vitir, 5 vakit sayımlarına dahil değildir.)
 - Yedeği kopyala / yedeği yükle düğmeleriyle kayıtlarımı yedekleyebiliyorum.
 
+**Nafile Namazlar sayfası**
+- Teheccüd, kuşluk, evvabin, teravih, hacet, tövbe, istihare ve şükür namazları açılır başlıklar altında.
+- Her birine kıldığım günü ve rekat sayısını ekliyorum, kayıtları silebiliyorum.
+- Teravih Ramazan 1448 (2027) için özel: her gece için bir kutucuk var. Altında Kadir Gecesi açılıyor.
+
+**Zikir / Tesbih sayfası**
+- Zikir adını kendim yazıp ekliyorum. Başlığına dokununca hangi gün kaç adet çektiğimi ekleyebiliyorum.
+
+**Dualar sayfası**
+- Beğendiğim duaları başlıkla birlikte elle ekliyorum, düzenleyip silebiliyorum.
+
+**Nafile Oruç sayfası**
+- Recep, Şaban ve Ramazan 1448 takvim olarak görünüyor. Oruç tuttuğum güne dokunup işaretliyorum.
+- Hicri ay başları yaklaşık hesaplanıyor. Diyanet'ten farklıysa başlangıç tarihini düzeltebiliyorum.
+
 ## Nasıl çalışıyor?
 
 - **Vakit verisi:** [Aladhan API](https://aladhan.com/prayer-times-api) üzerinden, Diyanet İşleri Başkanlığı hesaplama yöntemiyle çekiliyor. Bir kere bağlanınca o ayın tamamı telefona kaydediliyor, sonra internet gerekmiyor. Kayıtlı veri bitince (ya da yeni ay gelince) internet varken kendiliğinden yenileniyor.
@@ -44,6 +59,10 @@ Telefonuma hiçbir uygulama indirmeden, sadece bir GitHub bağlantısıyla açı
 |---|---|
 | `index.html` | Ezan vakitleri sayfası |
 | `takip.html` | Namaz takibi sayfası |
+| `nafile.html` | Nafile namazlar ve teravih |
+| `zikir.html` | Zikir / tesbih kayıtları |
+| `dua.html` | Dualarım |
+| `oruc.html` | Nafile oruç takvimi |
 | `style.css` | Yumuşak renkli, açık/koyu moda uyumlu tasarım |
 | `app.js` | Tüm mantık: veri çekme, kaydetme, geri sayım, takip |
 | `sw.js` | Çevrimdışı çalışmayı sağlayan service worker |
@@ -60,5 +79,6 @@ Telefonuma hiçbir uygulama indirmeden, sadece bir GitHub bağlantısıyla açı
 
 ## Güncelleme geçmişi
 
+- **v3:** Nafile namazlar (teravih ve Kadir Gecesi dahil), zikir/tesbih, dualar ve nafile oruç sayfaları eklendi.
 - **v2:** Namaz takibine her gün için Vitir eklendi.
 - **v1:** Ezan ve kerahat vakitleri, şehir ekleme, çevrimdışı çalışma, günlük tarih, namaz takibi sayfası, yedekleme.

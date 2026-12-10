@@ -1,5 +1,5 @@
-const V = 'ezan-v2';
-const ASSETS = ['./', 'index.html', 'takip.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const V = 'ezan-v3';
+const ASSETS = ['./', 'index.html', 'takip.html', 'nafile.html', 'zikir.html', 'dua.html', 'oruc.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)));

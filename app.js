@@ -23,6 +23,75 @@
   const fmtDate = (d) => d.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
+  /* ---------- Ortak yardımcılar (nafile, zikir, dua, oruç) ---------- */
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const parseIso = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const fmtShort = (k) => parseIso(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'short' });
+  const monShort = (d) => d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+
+  // Hicri ay başları (1448). Umm al-Qura takvimiyle hesaplanır; Diyanet'ten ±1 gün farklı olabilir,
+  // bu yüzden sayfalarda başlangıç tarihi elle düzeltilebilir.
+  const HY = 1448;
+  const FALLBACK_START = { 7: '2026-12-10', 8: '2027-01-09', 9: '2027-02-08', 10: '2027-03-09' };
+  const hijriCalc = (() => {
+    const out = {};
+    try {
+      const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric' });
+      for (let d = new Date(2026, 10, 15); d < new Date(2027, 4, 15); d = addDays(d, 1)) {
+        const o = {}; f.formatToParts(d).forEach((p) => { o[p.type] = parseInt(p.value, 10); });
+        if (o.year === HY && o.day === 1 && !out[o.month]) out[o.month] = iso(d);
+      }
+    } catch {}
+    for (const m of [7, 8, 9, 10]) if (!out[m]) out[m] = FALLBACK_START[m];
+    return out;
+  })();
+  const AY_BASI = 'ezan_ay_basi';
+  const monthStart = (m) => LS.get(AY_BASI, {})[m] || hijriCalc[m];
+  const setMonthStart = (m, v) => {
+    const o = LS.get(AY_BASI, {});
+    if (v && /^\d{4}-\d{2}-\d{2}$/.test(v) && v !== hijriCalc[m]) o[m] = v; else delete o[m];
+    LS.set(AY_BASI, o);
+  };
+  const monthLen = (m) => {
+    const n = Math.round((parseIso(hijriCalc[m + 1]) - parseIso(hijriCalc[m])) / 864e5);
+    return n === 29 || n === 30 ? n : 30;
+  };
+
+  // Açılır kart (details/summary)
+  function acc(id, title, meta, body, openSet, cls = '') {
+    return `<details class="acc ${cls}" data-acc="${esc(id)}"${openSet.has(id) ? ' open' : ''}><summary><span class="an">${esc(title)}</span><span class="am">${esc(meta)}</span></summary><div class="ab">${body}</div></details>`;
+  }
+  function trackOpen(openSet) {
+    document.addEventListener('toggle', (e) => {
+      const id = e.target.dataset && e.target.dataset.acc; if (!id) return;
+      if (e.target.open) openSet.add(id); else openSet.delete(id);
+    }, true);
+  }
+  const logMeta = (list, unit) => list.length ? `${list.reduce((s, e) => s + e.n, 0)} ${unit} · ${list.length} kez` : 'kayıt yok';
+  function logBody(id, list, unit, def) {
+    const rows = list.slice().sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)).map((e) =>
+      `<div class="entry"><span>${esc(fmtShort(e.d))}</span><b>${e.n} ${unit}</b><button type="button" class="x" data-del="${esc(id)}" data-eid="${e.id}">Sil</button></div>`
+    ).join('') || '<p class="knote">Henüz kayıt yok.</p>';
+    return `<form class="logform" data-id="${esc(id)}"><input type="date" name="d" value="${iso(new Date())}" required>` +
+      `<input type="number" name="n" min="1" inputmode="numeric" value="${def}" required aria-label="${unit}"><button class="btn">Ekle</button></form>` +
+      `<div class="entries">${rows}</div>`;
+  }
+  function wireLogs(getLog, save, rerender) {
+    document.addEventListener('submit', (e) => {
+      const f = e.target.closest('.logform'); if (!f) return;
+      e.preventDefault();
+      const d = f.elements.d.value, n = parseInt(f.elements.n.value, 10);
+      if (!d || !(n > 0)) return;
+      const log = getLog(); (log[f.dataset.id] = log[f.dataset.id] || []).push({ id: uid(), d, n });
+      save(); rerender();
+    });
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-eid]'); if (!b) return;
+      const log = getLog(); log[b.dataset.del] = (log[b.dataset.del] || []).filter((x) => x.id !== b.dataset.eid);
+      save(); rerender();
+    });
+  }
+
   /* ---------- Servis çalışanı (çevrimdışı) ---------- */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
@@ -31,7 +100,7 @@
   const page = document.body.dataset.page;
   $('#date').textContent = fmtDate(new Date());
 
-  if (page === 'home') initHome(); else initTrack();
+  ({ home: initHome, track: initTrack, nafile: initNafile, zikir: initZikir, dua: initDua, oruc: initOruc }[page] || initTrack)();
 
   /* =====================================================
      ANA SAYFA: ezan vakitleri
@@ -336,6 +405,190 @@
     });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 
+    render();
+  }
+
+  /* =====================================================
+     NAFİLE NAMAZLAR
+     ===================================================== */
+  function initNafile() {
+    const ITEMS = [['teheccud', 'Teheccüd', 2], ['kusluk', 'Kuşluk (Duha)', 2], ['evvabin', 'Evvabin', 6], ['teravih', 'Teravih'],
+      ['hacet', 'Hacet', 2], ['tovbe', 'Tövbe', 2], ['istihare', 'İstihare', 2], ['sukur', 'Şükür', 2]]; // son sayı: varsayılan rekat
+    const TKEY = 'ezan_teravih_' + HY;
+    let log = LS.get('ezan_nafile', {});
+    let ter = LS.get(TKEY, { n: {}, k: false });
+    const open = new Set();
+    const saveLog = () => LS.set('ezan_nafile', log);
+    const saveTer = () => LS.set(TKEY, ter);
+    const nightDate = (N) => addDays(parseIso(monthStart(9)), N - 2); // 1. gece = ilk orucun bir önceki akşamı
+
+    function teravihHtml() {
+      const L = monthLen(9);
+      const cells = Array.from({ length: 30 }, (_, i) => {
+        const N = i + 1;
+        return `<button class="night ${ter.n[N] ? 'done' : ''} ${N === 27 ? 'kadir' : ''} ${N > L ? 'maybe' : ''}" data-night="${N}"><b>${N}</b><small>${monShort(nightDate(N))}</small></button>`;
+      }).join('');
+      const kd = nightDate(27).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
+      const kadir = acc('kadir', '★ Kadir Gecesi', ter.k ? 'ihya edildi' : '',
+        `<p class="ktext">Ramazan'ın 27. gecesi: <b>${esc(kd)} akşamı</b>. Çoğunlukla 27. gece kabul edilir; son on gecenin tek gecelerini de değerlendirmek isteyebilirsin. Kesin tarih için Diyanet takvimine bak.</p>` +
+        `<button class="btn ${ter.k ? '' : 'ghost'} wide" data-kadir>${ter.k ? '✓ İhya ettim' : 'İhya ettim olarak işaretle'}</button>`, open, 'sub');
+      return `<label class="startrow">Ramazan ${HY} · 1. gün<input type="date" class="startin" id="ramStart" value="${esc(monthStart(9))}"></label>` +
+        `<p class="knote" style="margin:0 0 4px">1. gece, ilk orucun bir önceki akşamıdır. Kıldığın geceye dokun.</p>` +
+        `<div class="nights">${cells}</div>` + kadir;
+    }
+
+    function render() {
+      const cnt = Object.values(ter.n).filter(Boolean).length;
+      $('#list').innerHTML = ITEMS.map(([id, name, def]) => {
+        if (id === 'teravih') return acc(id, name, `${cnt}/30 gece`, teravihHtml(), open);
+        const list = log[id] || [];
+        return acc(id, name, logMeta(list, 'rekat'), logBody(id, list, 'rekat', def), open);
+      }).join('');
+    }
+
+    trackOpen(open);
+    wireLogs(() => log, saveLog, render);
+    document.addEventListener('click', (e) => {
+      const nb = e.target.closest('[data-night]');
+      if (nb) { const N = nb.dataset.night; if (ter.n[N]) delete ter.n[N]; else ter.n[N] = true; saveTer(); render(); return; }
+      if (e.target.closest('[data-kadir]')) { ter.k = !ter.k; saveTer(); render(); }
+    });
+    document.addEventListener('change', (e) => {
+      if (e.target.id === 'ramStart') { setMonthStart(9, e.target.value); render(); }
+    });
+    render();
+  }
+
+  /* =====================================================
+     ZİKİR / TESBİH
+     ===================================================== */
+  function initZikir() {
+    let list = LS.get('ezan_zikir_list', []);
+    let log = LS.get('ezan_zikir_log', {});
+    const open = new Set();
+    const saveList = () => LS.set('ezan_zikir_list', list);
+    const saveLog = () => LS.set('ezan_zikir_log', log);
+
+    function render() {
+      $('#list').innerHTML = list.length
+        ? list.map((z) => {
+            const l = log[z.id] || [];
+            return acc(z.id, z.name, logMeta(l, 'adet'),
+              logBody(z.id, l, 'adet', 33) + `<button type="button" class="btn ghost wide delz" data-zdel="${esc(z.id)}">Bu zikri sil</button>`, open);
+          }).join('')
+        : '<section class="card empty"><p>Henüz zikir yok. Yukarıya bir zikir adı yazıp ekle.</p></section>';
+    }
+
+    trackOpen(open);
+    wireLogs(() => log, saveLog, render);
+    $('#zForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('#zName').value.trim(); if (!name) return;
+      const z = { id: uid(), name };
+      list.push(z); open.add(z.id); saveList();
+      $('#zName').value = '';
+      render();
+    });
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-zdel]'); if (!b) return;
+      const z = list.find((x) => x.id === b.dataset.zdel); if (!z) return;
+      if (!window.confirm(`"${z.name}" ve bu zikrin tüm kayıtları silinsin mi?`)) return;
+      list = list.filter((x) => x.id !== z.id); delete log[z.id]; open.delete(z.id);
+      saveList(); saveLog(); render();
+    });
+    render();
+  }
+
+  /* =====================================================
+     DUALAR
+     ===================================================== */
+  function initDua() {
+    let list = LS.get('ezan_dualar', []);   // [{id, t: başlık, x: metin}]
+    let editId = null;
+    const save = () => LS.set('ezan_dualar', list);
+
+    function resetForm() {
+      editId = null;
+      $('#duaForm').reset();
+      $('#duaSave').textContent = 'Kaydet';
+      $('#duaCancel').hidden = true;
+    }
+
+    function render() {
+      $('#list').innerHTML = list.length
+        ? list.map((d) =>
+            `<article class="card dua">${d.t ? `<h3>${esc(d.t)}</h3>` : ''}<p dir="auto">${esc(d.x)}</p>` +
+            `<div class="dua-actions"><button type="button" class="lnk" data-edit="${d.id}">Düzenle</button><button type="button" class="lnk warn" data-dd="${d.id}">Sil</button></div></article>`
+          ).join('')
+        : '<section class="card empty"><p>Henüz dua eklemedin. Beğendiğin bir duayı yukarıdan ekleyebilirsin.</p></section>';
+    }
+
+    $('#duaForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = $('#duaTitle').value.trim(), x = $('#duaText').value.trim();
+      if (!x) return;
+      if (editId) { const it = list.find((a) => a.id === editId); if (it) { it.t = t; it.x = x; } }
+      else list.unshift({ id: uid(), t, x });
+      save(); resetForm(); render();
+    });
+    $('#duaCancel').addEventListener('click', resetForm);
+    document.addEventListener('click', (e) => {
+      const ed = e.target.closest('[data-edit]');
+      if (ed) {
+        const it = list.find((a) => a.id === ed.dataset.edit); if (!it) return;
+        editId = it.id; $('#duaTitle').value = it.t || ''; $('#duaText').value = it.x;
+        $('#duaSave').textContent = 'Güncelle'; $('#duaCancel').hidden = false;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const dd = e.target.closest('[data-dd]');
+      if (dd) {
+        if (!window.confirm('Bu dua silinsin mi?')) return;
+        list = list.filter((a) => a.id !== dd.dataset.dd);
+        if (editId === dd.dataset.dd) resetForm();
+        save(); render();
+      }
+    });
+    render();
+  }
+
+  /* =====================================================
+     NAFİLE ORUÇ
+     ===================================================== */
+  function initOruc() {
+    let fast = LS.get('ezan_oruc', {});   // { "2026-12-14": true }
+    const MONTHS = [7, 8, 9];
+    const WD = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+    $('.hijri').textContent = `Nafile oruç · ${HY}`;
+
+    function render() {
+      const todayK = iso(new Date());
+      $('#months').innerHTML = MONTHS.map((m) => {
+        const s = parseIso(monthStart(m)), L = monthLen(m);
+        const off = (s.getDay() + 6) % 7;
+        let cells = '<span></span>'.repeat(off), n = 0;
+        for (let i = 0; i < 30; i++) {
+          const d = addDays(s, i), k = iso(d);
+          if (fast[k]) n++;
+          const mo = (i === 0 || d.getDate() === 1) ? `<span class="mo">${esc(d.toLocaleDateString('tr-TR', { month: 'short' }))}</span>` : '';
+          cells += `<button class="cal ${fast[k] ? 'done' : ''} ${k === todayK ? 'today' : ''} ${i + 1 > L ? 'maybe' : ''}" data-fd="${k}">${mo}<span class="g">${d.getDate()}</span><span class="h">${i + 1}</span></button>`;
+        }
+        return `<section class="card"><div class="mhead"><b>${HIJRI[m - 1]} ${HY}</b><span>${n} gün tutuldu</span></div>` +
+          `<label class="startrow">1. gün<input type="date" class="startin" data-m="${m}" value="${esc(monthStart(m))}"></label>` +
+          `<div class="calhead">${WD.map((w) => `<span>${w}</span>`).join('')}</div><div class="calgrid">${cells}</div></section>`;
+      }).join('');
+    }
+
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-fd]'); if (!b) return;
+      const k = b.dataset.fd;
+      if (fast[k]) delete fast[k]; else fast[k] = true;
+      LS.set('ezan_oruc', fast); render();
+    });
+    document.addEventListener('change', (e) => {
+      if (!e.target.classList.contains('startin')) return;
+      setMonthStart(Number(e.target.dataset.m), e.target.value); render();
+    });
     render();
   }
 })();
