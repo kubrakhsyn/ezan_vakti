@@ -19,9 +19,9 @@ Telefonuma hiçbir uygulama indirmeden, sadece bir GitHub bağlantısıyla açı
 - İstediğim şehri ekleyebiliyorum, birden fazla şehir arasında geçiş yapabiliyorum, şehri silebiliyorum.
 
 **Namaz Takibi sayfası**
-- Bugünün 5 vaktini (Sabah, Öğle, İkindi, Akşam, Yatsı) dokunarak işaretliyorum.
+- Bugünün 5 vaktini (Sabah, Öğle, İkindi, Akşam, Yatsı) ve Vitir namazını dokunarak işaretliyorum.
 - Geçmiş günler kayıtlı kalıyor, istersem geçmiş bir günü sonradan düzeltebiliyorum.
-- Son 7 gün, tam gün serisi ve toplam kılınan vakit sayısı görünüyor.
+- Son 7 gün, tam gün serisi, toplam kılınan vakit ve Vitir sayısı görünüyor. (Vitir, 5 vakit sayımlarına dahil değildir.)
 - Yedeği kopyala / yedeği yükle düğmeleriyle kayıtlarımı yedekleyebiliyorum.
 
 ## Nasıl çalışıyor?
@@ -60,4 +60,5 @@ Telefonuma hiçbir uygulama indirmeden, sadece bir GitHub bağlantısıyla açı
 
 ## Güncelleme geçmişi
 
+- **v2:** Namaz takibine her gün için Vitir eklendi.
 - **v1:** Ezan ve kerahat vakitleri, şehir ekleme, çevrimdışı çalışma, günlük tarih, namaz takibi sayfası, yedekleme.

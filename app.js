@@ -8,7 +8,8 @@
 
   const PR = [['Fajr','İmsak'],['Sunrise','Güneş'],['Dhuhr','Öğle'],['Asr','İkindi'],['Maghrib','Akşam'],['Isha','Yatsı']];
   const HIJRI = ['Muharrem','Safer','Rebiülevvel','Rebiülahir','Cemaziyelevvel','Cemaziyelahir','Recep','Şaban','Ramazan','Şevval','Zilkade','Zilhicce'];
-  const NAMAZ = ['Sabah','Öğle','İkindi','Akşam','Yatsı'];
+  const NAMAZ = ['Sabah','Öğle','İkindi','Akşam','Yatsı','Vitir']; // 6. eleman Vitir (5 vakit sayımına dahil değil)
+  const FARZ = 5;
 
   /* ---------- Yardımcılar ---------- */
   const $ = (s) => document.querySelector(s);
@@ -256,11 +257,11 @@
      TAKİP SAYFASI: kılınan namazlar
      ===================================================== */
   function initTrack() {
-    let log = LS.get('ezan_kilinan', {});   // { "2026-11-04": [true,false,true,false,false] }
+    let log = LS.get('ezan_kilinan', {});   // { "2026-11-04": [sabah,öğle,ikindi,akşam,yatsı,vitir] }
     let days = 30;
 
-    const get = (k) => log[k] || [false, false, false, false, false];
-    const count = (k) => get(k).filter(Boolean).length;
+    const get = (k) => { const a = (log[k] || []).slice(0, 6); while (a.length < 6) a.push(false); return a; };
+    const count = (k) => get(k).slice(0, FARZ).filter(Boolean).length; // sadece 5 vakit
 
     function toggle(k, i) {
       const a = [...get(k)]; a[i] = !a[i];
@@ -292,14 +293,16 @@
       for (let i = 0; i < 7; i++) week += count(iso(addDays(today, -i)));
       let streak = 0, i0 = count(tk) === 5 ? 0 : 1;
       for (let i = i0; i < 3650; i++) { if (count(iso(addDays(today, -i))) === 5) streak++; else break; }
-      const total = Object.values(log).reduce((s, a) => s + a.filter(Boolean).length, 0);
+      const total = Object.values(log).reduce((s, a) => s + a.slice(0, FARZ).filter(Boolean).length, 0);
+      const vitir = Object.values(log).reduce((s, a) => s + (a[5] ? 1 : 0), 0);
       $('#stats').innerHTML =
         `<div><b>${week}/35</b><span>Son 7 gün</span></div>` +
         `<div><b>${streak}</b><span>Tam gün serisi</span></div>` +
-        `<div><b>${total}</b><span>Toplam vakit</span></div>`;
+        `<div><b>${total}</b><span>Toplam vakit</span></div>` +
+        `<div><b>${vitir}</b><span>Vitir</span></div>`;
 
       // Geçmiş
-      let html = `<div class="hhead"><div class="dots">${NAMAZ.map((n) => `<span>${n.slice(0, 2)}</span>`).join('')}</div><span style="width:34px"></span></div>`;
+      let html = `<div class="hhead"><div class="dots">${NAMAZ.map((n) => `<span>${n.slice(0, 2)}</span>`).join('')}</div><span style="width:30px"></span></div>`;
       for (let i = 1; i <= days; i++) {
         const d = addDays(today, -i), k = iso(d), a = get(k);
         html += `<div class="hrow"><span class="d">${label(i, d)}</span><div class="dots">` +
@@ -326,7 +329,7 @@
       if (!txt) return;
       try {
         const data = JSON.parse(txt);
-        for (const [k, v] of Object.entries(data)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v) && v.length === 5) log[k] = v.map(Boolean);
+        for (const [k, v] of Object.entries(data)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v) && (v.length === 5 || v.length === 6)) { const a = v.map(Boolean); while (a.length < 6) a.push(false); log[k] = a; }
         LS.set('ezan_kilinan', log); render();
         $('#status').textContent = 'Yedek yüklendi.';
       } catch { $('#status').textContent = 'Yedek okunamadı.'; }

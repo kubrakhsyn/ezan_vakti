@@ -116,11 +116,11 @@ dialog h3{margin:0 0 10px;font-size:18px}
 .today-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
 .today-title b{font-size:17px}
 .today-title span{font-size:14px;color:var(--muted)}
-.prayers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.prayers{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center}
 .pray{border:0;background:none;font-family:inherit;color:var(--text);font-size:12px;padding:0}
 .pray .c{
-  width:48px;height:48px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;
-  border:2px solid var(--line);font-size:22px;color:transparent;transition:.15s;background:var(--card);
+  width:42px;height:42px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--line);font-size:20px;color:transparent;transition:.15s;background:var(--card);
 }
 .pray.done .c{background:var(--accent);border-color:var(--accent);color:#fff}
 .stats{display:flex;justify-content:space-around;text-align:center}
@@ -128,16 +128,16 @@ dialog h3{margin:0 0 10px;font-size:18px}
 .stats span{font-size:12px;color:var(--muted)}
 .hrow{display:flex;align-items:center;justify-content:space-between;padding:10px 4px}
 .hrow + .hrow{border-top:1px solid var(--line)}
-.hrow .d{font-size:14px;width:96px;text-transform:capitalize}
-.dots{display:flex;gap:8px}
+.hrow .d{font-size:14px;width:76px;text-transform:capitalize}
+.dots{display:flex;gap:5px}
 .dot{
-  width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:none;padding:0;
-  color:transparent;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;
+  width:26px;height:26px;flex:none;border-radius:50%;border:2px solid var(--line);background:none;padding:0;
+  color:transparent;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;
 }
 .dot.done{background:var(--accent);border-color:var(--accent);color:#fff}
-.hrow .k{font-size:13px;color:var(--muted);width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.hrow .k{font-size:13px;color:var(--muted);width:30px;text-align:right;font-variant-numeric:tabular-nums}
 .hhead{display:flex;justify-content:flex-end;gap:8px;font-size:11px;color:var(--muted);padding:0 4px 4px}
-.hhead .dots{gap:8px}
-.hhead .dots span{width:28px;text-align:center}
+.hhead .dots{gap:5px}
+.hhead .dots span{width:26px;text-align:center}
 .backup{display:flex;gap:8px;justify-content:center;margin:16px 0 4px}
 .backup .btn{font-size:13px;padding:9px 14px}
